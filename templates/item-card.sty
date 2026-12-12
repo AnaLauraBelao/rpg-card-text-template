@@ -1,0 +1,134 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{item-card}[2026/08/24 v1.0 Cartas de Itens Mágicos para D&D]
+
+% --- Pacotes obrigatórios ---
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{graphicx}
+\RequirePackage{fontawesome5}
+\RequirePackage{xparse}
+\RequirePackage{tcolorbox}
+
+% --- Configuração do papel ---
+\geometry{paperwidth=6.5cm, paperheight=9.5cm, margin=0cm}
+
+% --- Cores Personalizadas ---
+\definecolor{bordacor}{RGB}{90, 55, 30}       % Marrom escuro
+\definecolor{fundocor}{RGB}{245, 235, 215}    % Cor de pergaminho
+\definecolor{textocor}{RGB}{45, 30, 20}       % Quase preto
+\definecolor{destquecor}{RGB}{160, 40, 30}    % Vermelho escuro
+
+% --- Fundo de Pergaminho ---
+\pagecolor{fundocor}
+
+% --- Moldura Decorativa ---
+\newcommand{\moldurapergaminho}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=4pt, draw=bordacor, rounded corners=2pt]
+      (current page.north west) rectangle (current page.south east);
+    \draw[line width=0.8pt, draw=bordacor!80, rounded corners=1pt]
+      ([xshift=6pt,yshift=-6pt]current page.north west) rectangle
+      ([xshift=-6pt,yshift=6pt]current page.south east);
+    \foreach \x/\y in {-1/-1, -1/1, 1/-1, 1/1} {
+      \fill[bordacor] 
+        ([xshift=\x*8pt,yshift=\y*8pt]current page.north west) 
+        circle (2.5pt);
+    }
+  \end{tikzpicture}%
+}
+
+% --- Faixa Superior (Título) ---
+\newcommand{\faixatitulo}[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % 1. Nó invisível para medir o texto (Adicionado anchor=north)
+    \node[text=textocor, font=\Large\scshape\bfseries, text width=0.85\paperwidth, align=center, inner sep=4pt, opacity=0, anchor=north] (titulo) at ([yshift=-0.6cm]current page.north) {#1};
+    
+    % 2. Coordenadas baseadas no tamanho do texto
+    \coordinate (TopoEsq) at ([xshift=10pt]current page.north west |- titulo.north);
+    \coordinate (TopoDir) at ([xshift=-10pt]current page.north east |- titulo.north);
+    \coordinate (BaseEsq) at ([xshift=10pt]current page.north west |- titulo.south);
+    \coordinate (BaseDir) at ([xshift=-10pt]current page.north east |- titulo.south);
+    
+    % 3. Desenha o fundo e as linhas
+    \fill[fundocor] (TopoEsq) rectangle (BaseDir);
+    \draw[line width=1.5pt, bordacor] ([yshift=3pt]TopoEsq) -- ([yshift=3pt]TopoDir);
+    \draw[line width=0.5pt, bordacor] ([yshift=1pt]TopoEsq) -- ([yshift=1pt]TopoDir);
+    \draw[line width=0.5pt, bordacor] ([yshift=-1pt]BaseEsq) -- ([yshift=-1pt]BaseDir);
+    \draw[line width=1.5pt, bordacor] ([yshift=-3pt]BaseEsq) -- ([yshift=-3pt]BaseDir);
+    
+    % 4. Desenha o texto visível por cima (Adicionado anchor=north)
+    \node[text=textocor, font=\Large\scshape\bfseries, text width=0.85\paperwidth, align=center, inner sep=4pt, anchor=north] at ([yshift=-0.6cm]current page.north) {#1};
+  \end{tikzpicture}%
+}
+
+% --- Faixa Inferior (Descrição) ---
+\newcommand{\faixatexto}[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    % Nó invisível para medir (MUDADO PARA 1.0cm)
+    \node[text=textocor, font=\scriptsize, text width=0.85\paperwidth, align=justify, inner sep=2pt, opacity=0, anchor=south] (desc) at ([yshift=1.0cm]current page.south) {#1};
+    
+    \coordinate (TopoEsq) at ([xshift=10pt]current page.south west |- desc.north);
+    \coordinate (TopoDir) at ([xshift=-10pt]current page.south east |- desc.north);
+    \coordinate (BaseEsq) at ([xshift=10pt]current page.south west |- desc.south);
+    \coordinate (BaseDir) at ([xshift=-10pt]current page.south east |- desc.south);
+    
+    % Desenha fundo e linhas
+    \fill[fundocor] (TopoEsq) rectangle (BaseDir);
+    \draw[line width=1.5pt, bordacor] ([yshift=3pt]TopoEsq) -- ([yshift=3pt]TopoDir);
+    \draw[line width=0.5pt, bordacor] ([yshift=1pt]TopoEsq) -- ([yshift=1pt]TopoDir);
+    \draw[line width=0.5pt, bordacor] ([yshift=-1pt]BaseEsq) -- ([yshift=-1pt]BaseDir);
+    \draw[line width=1.5pt, bordacor] ([yshift=-3pt]BaseEsq) -- ([yshift=-3pt]BaseDir);
+    
+    % Desenha o texto visível (MUDADO PARA 1.0cm)
+    \node[text=textocor, font=\scriptsize, text width=0.85\paperwidth, align=justify, inner sep=2pt, anchor=south] at ([yshift=1.0cm]current page.south) {#1};
+  \end{tikzpicture}%
+}
+
+% --- Comando Frente ---
+\NewDocumentCommand{\frenteitem}{O{height=4.5cm} O{0.2cm} m m m}{% #1 Nome, #2 Subtítulo, #3 Imagem
+  \moldurapergaminho
+  \faixatitulo{#3}
+  
+  % Imagem Centralizada
+    \begin{tikzpicture}[remember picture, overlay]
+        % Verifica se a imagem está vazia
+        \if\relax\detokenize{#4}\relax
+            % Se estiver vazia, desenha o placeholder
+            \node at ([yshift=#2]current page.center) {
+                \begin{tcolorbox}[width=0.8\paperwidth, #1, colback=black!5, colframe=bordacor, arc=1mm, halign=center, valign=center, boxrule=0.6pt]
+                    \centering \color{bordacor}\textit{\scriptsize [ Imagem do NPC ]}
+                \end{tcolorbox}
+            };
+        \else
+            % Se tiver imagem, insere usando a altura (#1) e o yshift (#2) escolhidos
+            \node at ([yshift=#2]current page.center) {\includegraphics[width=0.8\paperwidth, #1, keepaspectratio]{#4}};
+        \fi
+    \end{tikzpicture}
+  
+  \faixatexto{#5}
+  \thispagestyle{empty}
+  \newpage
+}
+
+% --- Comando Verso ---
+\NewDocumentCommand{\versoitem}{m m m m}{%
+  \moldurapergaminho
+  \faixatitulo{Propriedades}
+  
+  \begin{tikzpicture}[remember picture, overlay]
+    % Caixa de texto puxada mais para cima (MUDADO PARA -1.6cm)
+    \node[text=textocor, font=\scriptsize, text width=0.85\paperwidth, align=justify, anchor=north] at ([yshift=-1.6cm]current page.north) {
+      \textbf{Tipo:} #1 \\
+      \textbf{Raridade:} #2 \\
+      \textbf{Sintonia:} #3 \\
+      \hrule
+      \vspace{0.2cm}
+      #4
+    };
+  \end{tikzpicture}%
+  \thispagestyle{empty}
+  \newpage
+}

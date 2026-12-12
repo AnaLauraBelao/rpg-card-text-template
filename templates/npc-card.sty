@@ -1,0 +1,199 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{npc-card}[2026/12/12 NPC Card]
+
+% --- Pacotes ---
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage[paperwidth=6.5cm, paperheight=9.5cm, margin=0cm]{geometry}
+\RequirePackage{graphicx}
+\RequirePackage{xcolor}
+\RequirePackage{tikz}
+\RequirePackage{tcolorbox}
+\RequirePackage{array}
+\usetikzlibrary{backgrounds}
+\RequirePackage{tabularx}
+\RequirePackage{xparse}
+\RequirePackage{xfp}
+\RequirePackage{booktabs} % Necessário para \specialrule
+\RequirePackage{ebgaramond} % Fonte elegante
+
+% --- Cores Personalizadas ---
+\definecolor{bordacor}{RGB}{90, 55, 30}       % Marrom escuro
+\definecolor{fundocor}{RGB}{245, 235, 215}    % Cor de pergaminho
+\definecolor{textocor}{RGB}{45, 30, 20}       % Quase preto
+\definecolor{destquecor}{RGB}{160, 40, 30}    % Vermelho escuro
+
+
+\AtBeginDocument{%
+    \pagecolor{fundocor}
+    \color{textocor}
+    \pagestyle{empty}
+}
+
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+
+% --- Moldura Decorativa ---
+\newcommand{\moldurapergaminho}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \draw[line width=4pt, draw=bordacor, rounded corners=2pt]
+      (current page.north west) rectangle (current page.south east);
+    \draw[line width=0.8pt, draw=bordacor!80, rounded corners=1pt]
+      ([xshift=6pt,yshift=-6pt]current page.north west) rectangle
+      ([xshift=-6pt,yshift=6pt]current page.south east);
+    \foreach \x/\y in {-1/-1, -1/1, 1/-1, 1/1} {
+      \fill[bordacor] 
+        ([xshift=\x*8pt,yshift=\y*8pt]current page.north west) 
+        circle (2.5pt);
+    }
+  \end{tikzpicture}%
+}
+
+% --- Faixa Superior Dinâmica ---
+\newcommand{\faixatitulo}[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[text=textocor, font=\Large\scshape\bfseries, text width=0.85\paperwidth, align=center, inner sep=4pt, opacity=0, anchor=north] (titulo) at ([yshift=-0.6cm]current page.north) {#1};
+    
+    \coordinate (TopoEsq) at ([xshift=10pt]current page.north west |- titulo.north);
+    \coordinate (TopoDir) at ([xshift=-10pt]current page.north east |- titulo.north);
+    \coordinate (BaseEsq) at ([xshift=10pt]current page.north west |- titulo.south);
+    \coordinate (BaseDir) at ([xshift=-10pt]current page.north east |- titulo.south);
+    
+    \fill[fundocor] (TopoEsq) rectangle (BaseDir);
+    \draw[line width=1.5pt, bordacor] ([yshift=3pt]TopoEsq) -- ([yshift=3pt]TopoDir);
+    \draw[line width=0.5pt, bordacor] ([yshift=1pt]TopoEsq) -- ([yshift=1pt]TopoDir);
+    \draw[line width=0.5pt, bordacor] ([yshift=-1pt]BaseEsq) -- ([yshift=-1pt]BaseDir);
+    \draw[line width=1.5pt, bordacor] ([yshift=-3pt]BaseEsq) -- ([yshift=-3pt]BaseDir);
+    
+    \node[text=textocor, font=\Large\scshape\bfseries, text width=0.85\paperwidth, align=center, inner sep=4pt, anchor=north] at ([yshift=-0.6cm]current page.north) {#1};
+  \end{tikzpicture}%
+}
+
+% --- Cálculo de Modificador ---
+\newcommand{\modAtributo}[1]{%
+    #1 (\modVal{#1})
+}
+
+\newcommand{\modVal}[1]{%
+    \edef\modval{\fpeval{trunc((#1 - 10) / 2, 0)}}%
+    \ifnum\modval>0 +\fi\modval%
+}
+
+% --- Tabela de Atributos Estilizada ---
+\newcommand{\atributos}[9]{%
+    \begin{tcolorbox}[colback=fundocor!50, colframe=bordacor, arc=1.5mm, boxrule=0.6pt, top=2pt, bottom=2.5pt, left=0pt, right=0pt]
+        \centering
+        \color{destquecor}\bfseries
+        \renewcommand{\arraystretch}{0.6}
+        \setlength{\tabcolsep}{1pt}
+        \begin{tabularx}{\textwidth}{@{} Y | Y | Y @{}}
+            \fontsize{5pt}{6pt}\selectfont FOR & 
+            \fontsize{5pt}{6pt}\selectfont DES & 
+            \fontsize{5pt}{6pt}\selectfont CON \\[-6pt]
+            {\color{textocor}\fontsize{6.5pt}{7.5pt}\selectfont \modAtributo{#1}} & 
+            {\color{textocor}\fontsize{6.5pt}{7.5pt}\selectfont \modAtributo{#2}} & 
+            {\color{textocor}\fontsize{6.5pt}{7.5pt}\selectfont \modAtributo{#3}} \\
+            
+            \specialrule{0.6pt}{3pt}{2.5pt}
+            
+            \fontsize{5pt}{6pt}\selectfont INT & 
+            \fontsize{5pt}{6pt}\selectfont SAB & 
+            \fontsize{5pt}{6pt}\selectfont CAR \\[-6pt]
+            {\color{textocor}\fontsize{6.5pt}{7.5pt}\selectfont \modAtributo{#4}} & 
+            {\color{textocor}\fontsize{6.5pt}{7.5pt}\selectfont \modAtributo{#5}} & 
+            {\color{textocor}\fontsize{6.5pt}{7.5pt}\selectfont \modAtributo{#6}}
+        \end{tabularx}
+        \def\tempCA{#7}\ifx\tempCA\empty\else
+            \vspace{2pt}
+            {\color{bordacor}\hrule height 0.6pt}
+            \vspace{2.5pt}
+            % Troquei \vert por \textbar para não entrar em modo matemático
+            {\color{textocor}\fontsize{5.5pt}{6.5pt}\selectfont \textbf{CA:} #7 \ \textcolor{bordacor}{\textbar}\ \textbf{PV:} #8 \ \textcolor{bordacor}{\textbar}\ \textbf{Iniciativa:} \modVal{#9}}
+        \fi
+    \end{tcolorbox}
+}
+
+% --- Seções de Texto do Verso ---
+\newcommand{\cardsection}[2]{%
+    \def\temp{#2}\ifx\temp\empty\else
+        \vspace{3pt}
+        {\color{destquecor}\bfseries\fontsize{7pt}{8pt}\selectfont #1}
+        \vspace{1pt}
+        {\color{bordacor}\hrule height 0.5pt}
+        \vspace{2pt}
+        {\color{textocor}\fontsize{6.5pt}{7.5pt}\selectfont #2\par}
+    \fi
+}
+
+% ==============================================================================
+% COMANDO PARA A FRENTE DA CARTA (NPC)
+% ==============================================================================
+\NewDocumentCommand{\frentenpc}{O{height=4.5cm} O{0.2cm} m m m}{%
+    \moldurapergaminho
+    \faixatitulo{#3}
+    
+    % Imagem Centralizada
+    \begin{tikzpicture}[remember picture, overlay]
+        % Verifica se a imagem está vazia
+        \if\relax\detokenize{#4}\relax
+            % Se estiver vazia, desenha o placeholder
+            \node at ([yshift=#2]current page.center) {
+                \begin{tcolorbox}[width=0.8\paperwidth, #1, colback=black!5, colframe=bordacor, arc=1mm, halign=center, valign=center, boxrule=0.6pt]
+                    \centering \color{bordacor}\textit{\scriptsize [ Imagem do NPC ]}
+                \end{tcolorbox}
+            };
+        \else
+            % Se tiver imagem, insere usando a altura (#1) e o yshift (#2) escolhidos
+            \node at ([yshift=#2]current page.center) {\includegraphics[width=0.8\paperwidth, #1, keepaspectratio]{#4}};
+        \fi
+    \end{tikzpicture}
+    
+    % Citação na parte de baixo
+    \begin{tikzpicture}[remember picture, overlay]
+        \node[text=textocor, font=\itshape\scriptsize, text width=0.85\paperwidth,
+            align=center, anchor=south] (quote)
+            at ([yshift=0.8cm]current page.south) {#5};
+
+        \coordinate (TopoEsq) at ([xshift=10pt]current page.south west |- quote.north);
+        \coordinate (TopoDir) at ([xshift=-10pt]current page.south east |- quote.north);
+        \coordinate (BaseEsq) at ([xshift=10pt]current page.south west |- quote.south);
+        \coordinate (BaseDir) at ([xshift=-10pt]current page.south east |- quote.south);
+
+        \begin{scope}[on background layer]
+            \fill[fundocor] (TopoEsq) rectangle (BaseDir);
+        \end{scope}
+
+        \draw[line width=1.5pt, bordacor] ([yshift=3pt]TopoEsq)  -- ([yshift=3pt]TopoDir);
+        \draw[line width=0.5pt, bordacor] ([yshift=1pt]TopoEsq)  -- ([yshift=1pt]TopoDir);
+        \draw[line width=0.5pt, bordacor] ([yshift=-1pt]BaseEsq) -- ([yshift=-1pt]BaseDir);
+        \draw[line width=1.5pt, bordacor] ([yshift=-3pt]BaseEsq) -- ([yshift=-3pt]BaseDir);
+    \end{tikzpicture}
+    \newpage
+}
+
+% ==============================================================================
+% COMANDO PARA O VERSO DA CARTA (NPC)
+% ==============================================================================
+\newcommand{\versonpc}[7]{% #1 Nome, #2 Título, #3 Atributos, #4 Personalidade, #5 Habilidades, #6 Segredo, #7 Extras
+    \moldurapergaminho
+    \faixatitulo{Status}
+    
+    \begin{tikzpicture}[remember picture, overlay]
+        % ADICIONADO align=justify AQUI PARA PERMITIR PARÁGRAFOS (\par)
+        \node[text=textocor, anchor=north, text width=0.85\paperwidth, align=justify] at ([yshift=-1.5cm]current page.north) {
+            {\centering \color{destquecor}\bfseries\fontsize{7.5pt}{8.5pt}\selectfont #1 \\[1pt]
+            \color{bordacor}\fontsize{6pt}{7pt}\scshape #2 \par}
+            
+            \vspace{-4pt}
+            #3 % Tabela de atributos
+            \vspace{-8pt}
+            \cardsection{Personalidade}{#4}
+            \vspace{-5pt}
+            \cardsection{Habilidades}{#5}
+            \vspace{-5pt}
+            \cardsection{Segredo}{\textcolor{destquecor}{#6}}
+            \vspace{-5pt}
+            \cardsection{Outros / Equipamentos}{#7}
+        };
+    \end{tikzpicture}%
+    \newpage
+}

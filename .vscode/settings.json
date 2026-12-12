@@ -1,0 +1,32 @@
+
+{
+    "latex-workshop.latex.search.rootFiles.exclude": [
+        "**/templates/**",
+        "**/rascunhos/**",
+        "**/*_copia.tex"
+    ],
+
+    "latex-workshop.latex.watch.files.ignore": [
+        "**/templates/**"
+    ],
+
+    "latex-workshop.latex.tools": [
+
+        {
+            "name": "latexmk",
+            "command": "latexmk",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                "-pdf",
+                "-outdir=%OUTDIR%",
+                "-auxdir=%AUXDIR%",
+                "%DOC%"
+            ],
+            "env": {
+            "TEXINPUTS": "%WORKSPACE_FOLDER%/templates//:%WORKSPACE_FOLDER%/imagens//:"
+            }
+        },
+    ]
+}

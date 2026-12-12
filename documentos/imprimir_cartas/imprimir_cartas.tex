@@ -1,0 +1,69 @@
+\documentclass[landscape]{article} % Força a classe base a ser portrait
+
+\usepackage[a4paper, margin=0cm]{geometry}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{pgffor} 
+% O SEGREDO ESTÁ AQUI: mode=buildnew compila os .tex automaticamente
+\usepackage[mode=buildnew]{standalone} 
+
+\makeatletter
+% --- Tamanho da Carta ---
+\def\cardwidth{6.5cm}
+\def\cardheight{9.5cm}
+
+% --- Comando Mágico para Gerar a Grade de Cartas ---
+\newcommand{\gerarfolha}[3]{%
+    \begin{tikzpicture}[remember picture, overlay]
+        \foreach \pdf [count=\i] in {#3} {
+            \pgfmathsetmacro{\col}{mod(\i-1, #1) + 1}
+            \pgfmathsetmacro{\lin}{int((\i-1) / #1) + 1}
+            
+            \pgfmathsetmacro{\pw}{\strip@pt\paperwidth}
+            \pgfmathsetmacro{\ph}{\strip@pt\paperheight}
+            \pgfmathsetmacro{\cw}{\strip@pt\dimexpr\cardwidth\relax}
+            \pgfmathsetmacro{\ch}{\strip@pt\dimexpr\cardheight\relax}
+            \pgfmathsetmacro{\bh}{\ch * 2} 
+            
+            \pgfmathsetmacro{\espH}{(\pw - #1 * \cw) / (#1 + 1)}
+            \pgfmathsetmacro{\espV}{(\ph - #2 * \bh) / (#2 + 1)}
+            
+            \pgfmathsetmacro{\posX}{\espH + (\col-1)*(\cw + \espH) + \cw/2}
+            \pgfmathsetmacro{\baseY}{\espV + (\lin-1)*(\bh + \espV)}
+            
+            \pgfmathsetmacro{\Ybaixo}{\baseY + \ch/2}
+            \pgfmathsetmacro{\Ycima}{\baseY + \ch + \ch/2}
+            
+            % --- Desenha a Frente (Página 1) ---
+            % Note que não colocamos a extensão .pdf aqui!
+            \node[anchor=center] at ([xshift=\posX pt, yshift=\Ycima pt]current page.south west) {
+                \includegraphics[page=1, width=\cardwidth, height=\cardheight]{\pdf}
+            };
+            
+            % --- Desenha o Verso (Página 2) ---
+            \node[anchor=center, rotate=180] at ([xshift=\posX pt, yshift=\Ybaixo pt]current page.south west) {
+                \includegraphics[page=2, width=\cardwidth, height=\cardheight]{\pdf}
+            };
+        }
+    \end{tikzpicture}%
+    \newpage
+}
+\makeatother
+
+\pagestyle{empty}
+
+\begin{document}
+
+% ---------------------------------------------------------
+% GERANDO A FOLHA COM AS CARTAS
+% ---------------------------------------------------------
+% Passe o caminho dos arquivos .tex SEM a extensão!
+
+% Evite usar mais do que 4 colunas e 1 linha com o tamanho padrão, para imprimir mais que 4 itens, só ir adicionando mais blocos como esse
+
+% \gerarfolha{NUMERO_DE_COLUNAS}{NUMERO_DE_LINHAS}{
+%     ../npcs/nome_npc/nome_npc,
+%     ../items/nome_item/nome_item
+% }
+
+\end{document}
